@@ -24,6 +24,17 @@ def config():
 
 
 class PrepareTest(unittest.TestCase):
+    def test_legacy_builtin_migration_preserves_custom_source(self):
+        cfg = config()
+        opts = cfg['openwrt-addons']['applications']
+        opts['chatgpt-url'] = apps.LEGACY_AI_URL
+        self.assertEqual(apps.prepare(cfg)['stream-domain'][-1]['url'], apps.AI_URL)
+        self.assertEqual(opts['chatgpt-url'], apps.LEGACY_AI_URL)
+        opts['chatgpt-format'] = 'plain'
+        self.assertEqual(apps.prepare(cfg)['stream-domain'][-1]['url'], apps.LEGACY_AI_URL)
+        opts['chatgpt-format'] = 'auto'
+        opts['chatgpt-url'] = 'https://example.com/my-ai.txt'
+        self.assertEqual(apps.prepare(cfg)['stream-domain'][-1]['url'], opts['chatgpt-url'])
     def test_follow_wan_and_source_without_mutation(self):
         cfg = config()
         original = copy.deepcopy(cfg)

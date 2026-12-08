@@ -36,7 +36,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         events.append(('download', self.path))
-        payload = {'/gfw': b'www.example.com\n', '/tg': b'149.154.160.0/20\n2001:b28:f23d::/48\n', '/ai': b'chatgpt.com\noaistatic.com\n'}.get(self.path)
+        ai_payload = b'+.chatgpt.com\n+.openai.com\n+.oaistatic.com\n+.chatgpt.livekit.cloud\n' if '--community' in sys.argv else b'chatgpt.com\noaistatic.com\n'
+        payload = {'/gfw': b'www.example.com\n', '/tg': b'149.154.160.0/20\n2001:b28:f23d::/48\n', '/ai': ai_payload}.get(self.path)
         if payload is None:
             self.send_error(500, 'Inactive example must not be downloaded')
             return
@@ -93,6 +94,8 @@ with tempfile.TemporaryDirectory(prefix='ikb-applications-probe-') as directory:
     cfg['stream-ipport'] = [{'opt-tagname': 'InactiveExample', 'type': '0', 'interface': 'wan1', 'nexthop': '', 'src-addr': '192.0.2.0/24', 'src-addr-opt-ipgroup': '', 'src-addr-inv': 0, 'ip-group': 'InactiveExample', 'dst-addr-inv': 0, 'prio': 31, 'mode': 1, 'ifaceband': 0, 'protocol': 'any'}]
     cfg['stream-domain'] = [{'tag': 'gfw', 'url': base + '/gfw', 'interface': 'wan2', 'src-addr': '', 'src-addr-opt-ipgroup': 'Clients'}]
     cfg['openwrt-addons'] = {'applications': {'telegram-enabled': True, 'chatgpt-enabled': True, 'anchor-tag': 'gfw', 'telegram-url': base + '/tg', 'chatgpt-url': base + '/ai'}}
+    if '--community' in sys.argv:
+        cfg['openwrt-addons']['applications']['chatgpt-format'] = 'metacubex'
     path = Path(directory) / 'config.yml'
 
     def run(label):
@@ -109,6 +112,10 @@ with tempfile.TemporaryDirectory(prefix='ikb-applications-probe-') as directory:
             assert result.returncode == 2, result.stdout + result.stderr
 
     run('enabled-wan2')
+    if '--community' in sys.argv:
+        domains = next(r for r in rows['stream_domain'] if r['tagname'] == 'IKBChatGPT1')['domain']['custom']
+        assert 'chatgpt.livekit.cloud' in domains and 'cdn.workos.com' in domains
+        assert all(not domain.startswith('+.') for domain in domains)
     assert len(rows['stream_domain']) == 2 and len(rows['stream_ipport']) == 1
     assert rows['stream_ipport'][0]['interface'] == 'wan2'
     assert rows['stream_ipport'][0]['src_addr']['object'][0]['gid'] == 'IPGP1'
@@ -133,6 +140,8 @@ with tempfile.TemporaryDirectory(prefix='ikb-applications-probe-') as directory:
     assert [e[1] for e in events if e[0] == 'download'] == ['/gfw']
     if '--cron' in sys.argv:
         cfg['openwrt-addons'] = {'applications': {'telegram-enabled': True, 'chatgpt-enabled': True, 'telegram-url': base + '/tg', 'chatgpt-url': base + '/ai'}}
+        if '--community' in sys.argv:
+            cfg['openwrt-addons']['applications']['chatgpt-format'] = 'metacubex'
         cfg['cron'] = '*/2 * * * * *'
         raw = yaml.safe_dump(cfg)
         path.write_text(raw)
