@@ -1,4 +1,18 @@
-# Telegram / ChatGPT 应用增强（4.4.110-10）
+# Telegram / ChatGPT 应用增强
+
+## ChatGPT 自动更新来源（4.4.110-14）
+
+默认订阅改为 MetaCubeX 的 OpenAI 域名列表。每轮更新按配置的计划重新下载，转换 `+.` 域名后缀标记、校验和去重，再合并包内 `rules/chatgpt-domain-list.txt` 的官方补充域名。社区源包含 CDN、Azure 资源及 LiveKit 语音相关域名。[MetaCubeX 来源](https://github.com/MetaCubeX/meta-rules-dat/tree/meta/geo/geosite) · [OpenAI 网络说明](https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps)
+
+LuCI 的「ChatGPT 订阅格式」提供以下选择。
+
+- **自动**适用于默认来源。旧版内置的本仓库链接会在运行时迁移至 MetaCubeX，已保存的 YAML 原文保留。自定义链接按纯域名读取。
+- **MetaCubeX 域名列表**适用于该列表及其镜像，转换格式后合并包内补充。填写镜像链接时请选择此项。
+- **纯域名**只读取填写的链接，便于使用自建订阅或继续使用旧列表。
+
+社区列表必须包含 `chatgpt.com` 和 `openai.com`。下载失败、空内容、错误网页、格式不符或缺失主要域名时，整个 ChatGPT 订阅会被拒绝，旧规则保留。日志中的 `CHATGPT:SOURCE` 和 `GUARD:ACCEPT` 可用于确认转换结果。此功能读取 MetaCubeX 的纯文本 `openai.list`，不解析 v2fly 的 `full:`、`regexp:` 格式，也不读取二进制 geosite 文件。
+
+自动跟踪的是社区列表。包内官方补充域名随本项目发布维护，可在源码中核对。域名列表覆盖后的实际使用还取决于 DNS、WebSocket、出口节点及终端连接。语音相关域名加入列表后，UDP 与服务器 IP 访问仍需结合代理和防火墙配置验证。
 
 本页说明程序内的可选功能。升级不会自动开启新选项，也不会改动爱快全局主备 DNS 或 DHCP 下发的 DNS 地址。
 
@@ -31,7 +45,7 @@ Telegram 客户端会直接连接数据中心 IP，不能仅依靠域名分流�
 | 选项 | 生成/管理内容 | 可修改来源 |
 | --- | --- | --- |
 | Telegram | `TGClient` IPv4 分组订阅、同 tag 的爱快端口分流，协议不限、通讯端口不限，源范围/出口跟随基准 | [Telegram 官方 CIDR 列表](https://core.telegram.org/resources/cidr.txt)，混合列表取 IPv4 |
-| ChatGPT | `ChatGPT` 域名规则，源范围/出口跟随基准 | [本仓库纯文本域名列表](../rules/chatgpt-domain-list.txt)，界面可改为自己的链接 |
+| ChatGPT | `ChatGPT` 域名规则，源范围/出口跟随基准 | [MetaCubeX OpenAI 列表](https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.list) 与包内官方补充域名，界面可改为自己的链接 |
 | DNS 入口防泄漏 | OpenWrt 的 `firewall.ikb_dns_guard`，名称 `IKB-LAN-DNS-Guard`，将来源区域的 IPv4 TCP/UDP 53 转至本机 LAN DNS 服务 | 本机 LAN 地址自动读取；区域和端口可在界面修改 |
 | PassWall2 全 TCP | 将 PassWall2 TCP 代理端口设为 `1:65535`，保存接管前原值 | 仅在该项开启、PassWall2 已启用时操作 |
 

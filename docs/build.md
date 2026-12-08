@@ -61,7 +61,7 @@ WhatsApp 事务测试依赖 Linux 的 `fcntl/flock`，Windows 会跳过。真实
 
 ```sh
 python3 tests/core_download_failure_probe.py --guard
-python3 tests/core_applications_probe.py --cron
+python3 tests/core_applications_probe.py --community --cron
 python3 tests/core_download_failure_probe.py --guard --cron
 ```
 
