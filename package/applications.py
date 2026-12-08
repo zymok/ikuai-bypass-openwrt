@@ -14,7 +14,8 @@ from ikb_addon_api import Api, atomic_json
 
 ROOT = Path('/etc/ikuai-bypass')
 TG_URL = 'https://core.telegram.org/resources/cidr.txt'
-AI_URL = 'https://raw.githubusercontent.com/zymok/ikuai-bypass-openwrt/main/rules/chatgpt-domain-list.txt'
+AI_URL = 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.list'
+LEGACY_AI_URL = 'https://raw.githubusercontent.com/zymok/ikuai-bypass-openwrt/main/rules/chatgpt-domain-list.txt'
 SECTION = 'firewall.ikb_dns_guard'
 RULE_NAME = 'IKB-LAN-DNS-Guard'
 GROUPS = ('custom-isp', 'stream-domain', 'ip-group', 'stream-ipport', 'ipv6-group')
@@ -76,8 +77,11 @@ def prepare(cfg):
             'prio': 31, 'mode': 1, 'ifaceband': 1, 'protocol': 'any',
         })
     if ai:
+        url = opts.get('chatgpt-url', AI_URL)
+        if url == LEGACY_AI_URL and opts.get('chatgpt-format', 'auto') == 'auto':
+            url = AI_URL
         result.setdefault('stream-domain', []).append({
-            'tag': 'ChatGPT', 'url': checked_url(opts.get('chatgpt-url', AI_URL)),
+            'tag': 'ChatGPT', 'url': checked_url(url),
             'interface': anchor['interface'], 'src-addr': anchor.get('src-addr', ''),
             'src-addr-opt-ipgroup': anchor.get('src-addr-opt-ipgroup', ''),
         })

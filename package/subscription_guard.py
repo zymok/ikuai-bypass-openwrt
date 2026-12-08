@@ -17,6 +17,8 @@ import yaml
 LIMIT = 32 * 1024 * 1024
 RUN_LOCK = Path('/tmp/ikuai-bypass-run.lock')
 CONFIG = Path('/etc/ikuai-bypass/config.yml')
+AI_SUPPLEMENT = Path(__file__).with_name('chatgpt-domain-list.txt')
+AI_COMMUNITY_URL = 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.list'
 
 
 def running():
@@ -93,7 +95,42 @@ def download(cfg, url, group):
         length = response.headers.get('Content-Length')
         if len(raw) > LIMIT or (length is not None and int(length) != len(raw)):
             raise ValueError('Subscription size limit or incomplete response')
+    if group == 'stream-domain' and is_chatgpt_community(cfg, url):
+        return chatgpt_domains(raw)
     return validate(raw, group)
+
+
+def is_chatgpt_community(cfg, url):
+    opts = cfg.get('openwrt-addons', {}).get('applications', {})
+    if not opts.get('chatgpt-enabled'):
+        return False
+    if not any(row.get('tag') == 'ChatGPT' and row.get('url') == url for row in cfg.get('stream-domain', [])):
+        return False
+    mode = opts.get('chatgpt-format', 'auto')
+    return mode == 'metacubex' or (mode == 'auto' and url == AI_COMMUNITY_URL)
+
+
+def chatgpt_domains(raw):
+    lines = []
+    for line in raw.decode('utf-8-sig').splitlines():
+        value = line.split('#', 1)[0].strip()
+        if not value:
+            continue
+        if value.startswith('+.'):
+            value = value[2:]
+        # Unknown rule syntax must reject the subscription, not silently shrink it.
+        if '_' in value or '*' in value or ':' in value or ',' in value:
+            raise ValueError('Unsupported ChatGPT community rule syntax')
+        if '.' not in value:
+            raise ValueError('Expected ChatGPT community domain')
+        lines.append(value.lower().rstrip('.'))
+    if not {'chatgpt.com', 'openai.com'}.issubset(lines):
+        raise ValueError('ChatGPT community list is missing required base domains')
+    community, _ = validate(('\n'.join(lines) + '\n').encode(), 'stream-domain')
+    supplements, _ = validate(AI_SUPPLEMENT.read_bytes(), 'stream-domain')
+    merged, count = validate(community + supplements, 'stream-domain')
+    print('[CHATGPT:SOURCE] MetaCubeX community + bundled OpenAI supplement; entries=' + str(count), flush=True)
+    return merged, count
 
 
 class Guard:

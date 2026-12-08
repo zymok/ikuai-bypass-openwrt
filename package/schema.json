@@ -237,8 +237,20 @@
     {
       "path": "openwrt-addons.applications.chatgpt-url",
       "label": "ChatGPT 域名订阅链接",
-      "default": "https://raw.githubusercontent.com/zymok/ikuai-bypass-openwrt/main/rules/chatgpt-domain-list.txt",
-      "help": "默认基于 OpenAI 官方网络建议维护，可改为自己的纯文本链接。",
+      "default": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.list",
+      "help": "自动格式默认每轮获取 MetaCubeX OpenAI 列表，转换后合并包内官方补充域名。旧版内置链接在自动格式下会运行时迁移至此来源；自定义链接继续按所选格式读取。",
+      "tab": "applications"
+    },
+    {
+      "path": "openwrt-addons.applications.chatgpt-format",
+      "label": "ChatGPT 订阅格式",
+      "default": "auto",
+      "choices": [
+        ["auto", "自动：内置链接跟踪 MetaCubeX，自定义链接按纯域名读取"],
+        ["metacubex", "MetaCubeX 域名列表：转换 +. 前缀并合并官方补充（也适用该列表的镜像）"],
+        ["plain", "纯域名：仅使用填写的订阅链接，每行一个域名"]
+      ],
+      "help": "v2fly 的 full:／regexp: 等语法不受支持。格式不符时保留旧规则，并在更新结果中报告失败。",
       "tab": "applications"
     },
     {

@@ -130,7 +130,8 @@ openwrt-addons:
     chatgpt-enabled: false
     anchor-tag: "gfw"
     telegram-url: "https://core.telegram.org/resources/cidr.txt"
-    chatgpt-url: "https://raw.githubusercontent.com/zymok/ikuai-bypass-openwrt/main/rules/chatgpt-domain-list.txt"
+    chatgpt-url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.list"
+    chatgpt-format: "auto"
     dns-enabled: false
     dns-zone: "lan"
     dns-port: 53
