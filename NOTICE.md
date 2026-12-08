@@ -23,5 +23,6 @@
 | ruamel.yaml | 0.18.16，YAML 往返编辑 | MIT，`package/vendor/ruamel-LICENSE`，https://pypi.org/project/ruamel.yaml/ |
 | Loyalsoldier/v2ray-rules-dat | GFW 订阅链接 | https://github.com/Loyalsoldier/v2ray-rules-dat |
 | Loyalsoldier/geoip | IP 订阅链接 | https://github.com/Loyalsoldier/geoip |
+| MetaCubeX/meta-rules-dat | OpenAI 域名订阅，运行时下载并转换 | https://github.com/MetaCubeX/meta-rules-dat |
 
 规则内容由各规则项目维护，本仓库主要预设其公开链接；对应许可及使用说明以各规则项目为准。

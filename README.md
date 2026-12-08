@@ -1,6 +1,6 @@
 # iKuai Bypass for OpenWrt
 
-![OpenWrt](https://img.shields.io/badge/OpenWrt-LuCI-00a6d2) ![Architecture](https://img.shields.io/badge/arch-x86__64-blue) ![Package](https://img.shields.io/badge/IPK-4.4.110--13-brightgreen) ![License](https://img.shields.io/badge/license-AGPL--3.0-blue)
+![OpenWrt](https://img.shields.io/badge/OpenWrt-LuCI-00a6d2) ![Architecture](https://img.shields.io/badge/arch-x86__64-blue) ![Package](https://img.shields.io/badge/IPK-4.4.110--14-brightgreen) ![License](https://img.shields.io/badge/license-AGPL--3.0-blue)
 
 **在 OpenWrt 的 LuCI 界面中管理爱快分流规则、订阅链接和更新计划。** 集成上游核心、中文配置界面、WhatsApp 可选附加功能及订阅更新保护，提供可直接安装的 IPK。
 
@@ -29,7 +29,7 @@
 - **订阅预设：** GFW、MYBYPASS、MYDIRECT、国内 IP、Telegram、Google、IPv6 等；默认展示已保存链接，可自行修改或添加规则。
 - **微信推送：** 可配置 Server 酱 Turbo、自定义路由名称和测试通知。失败通知附本轮错误日志摘录。
 - **日常操作：** 登录测试、订阅连接测试、单次同步、启动/停止、开机启动、日志、按 tag 清理、域名导出、配置备份与恢复。
-- **Telegram / ChatGPT 增强：** 可选自动生成完整应用规则，随计划更新；支持 DNS 入口防泄漏及 PassWall2 TCP 端口管理。
+- **Telegram / ChatGPT 增强：** 可选自动生成应用规则，ChatGPT 跟踪 MetaCubeX 最新列表并合并官方补充，随计划更新；支持 DNS 入口防泄漏及 PassWall2 TCP 端口管理。
 - **WhatsApp 附加功能：** 可选启用，出口和源地址组自动跟随指定域名规则；分别选择线路 DNS 和 DHCP 下发 DNS，不修改爱快全局主备 DNS。
 - **订阅更新保护：** 下载并校验列表后才交给核心更新。下载失败、空列表、错误页、非法内容或明确的响应截断会被拒绝，保留对应旧规则；手动更新和定时服务均覆盖。
 - **便于批量部署：** IPK 包含核心和 YAML 纯 Python 依赖；每台路由器自行填写账号、出口与源分组，安装包不包含现场密码。
@@ -52,7 +52,7 @@
 
 ```sh
 opkg update
-opkg install /tmp/luci-app-ikuai-bypass_4.4.110-13_x86_64.ipk
+opkg install /tmp/luci-app-ikuai-bypass_4.4.110-14_x86_64.ipk
 ```
 
 进入 **LuCI → 服务 → iKuai Bypass**：
@@ -66,7 +66,7 @@ opkg install /tmp/luci-app-ikuai-bypass_4.4.110-13_x86_64.ipk
 
 ## 版本与更新保护
 
-当前安装包版本 **4.4.110-13**：`4.4.110` 是上游核心版本，末尾 `-13` 是本项目的 OpenWrt 安装包修订号，不表示上游发布了同名版本。
+当前安装包版本 **4.4.110-14**：`4.4.110` 是上游核心版本，末尾 `-14` 是本项目的 OpenWrt 安装包修订号，不表示上游发布了同名版本。
 
 更新保护按订阅生效，并非爱快写入事务：一个订阅失败时保留它的旧规则，其他正常订阅仍可更新。**不保证爱快写入中途失败的完整回滚**，也不能识别所有语法正确但内容错误的非空列表。详见[保护说明及测试](docs/subscription-guard.md)。
 
